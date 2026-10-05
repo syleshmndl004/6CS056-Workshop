@@ -47,6 +47,7 @@
     </div>
 
     <label class="flex items-center gap-3 text-sm font-medium text-zinc-800">
+        <input name="is_active" type="hidden" value="0">
         <input name="is_active" type="checkbox" value="1" @checked(old('is_active', $course->is_active ?? true)) class="size-4 rounded border-zinc-300 text-teal-700 focus:ring-teal-700">
         Active course
     </label>

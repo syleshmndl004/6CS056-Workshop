@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\StoreCourseRequest;
+use App\Http\Requests\UpdateCourseRequest;
 use App\Models\Course;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Redirect;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
 class CourseController extends Controller
@@ -23,9 +23,9 @@ class CourseController extends Controller
         return view('courses.create');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreCourseRequest $request): RedirectResponse
     {
-        $course = Course::create($this->validatedCourseData($request));
+        $course = Course::create($request->validated());
 
         return Redirect::route('courses.show', $course)
             ->with('success', 'Course created successfully.');
@@ -45,9 +45,9 @@ class CourseController extends Controller
         ]);
     }
 
-    public function update(Request $request, Course $course): RedirectResponse
+    public function update(UpdateCourseRequest $request, Course $course): RedirectResponse
     {
-        $course->update($this->validatedCourseData($request));
+        $course->update($request->validated());
 
         return Redirect::route('courses.show', $course)
             ->with('success', 'Course updated successfully.');
@@ -59,24 +59,5 @@ class CourseController extends Controller
 
         return Redirect::route('courses.index')
             ->with('success', 'Course deleted successfully.');
-    }
-
-    /**
-     * @return array{name: string, description?: string|null, duration: int, fee: numeric-string|float|int, difficulty: string, is_active: bool}
-     */
-    private function validatedCourseData(Request $request): array
-    {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'description' => ['nullable', 'string', 'max:2000'],
-            'duration' => ['required', 'integer', 'min:1'],
-            'fee' => ['required', 'numeric', 'min:0'],
-            'difficulty' => ['required', Rule::in(['Easy', 'Medium', 'Hard'])],
-            'is_active' => ['sometimes', 'boolean'],
-        ]);
-
-        $data['is_active'] = $request->boolean('is_active');
-
-        return $data;
     }
 }

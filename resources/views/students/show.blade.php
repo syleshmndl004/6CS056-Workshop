@@ -22,6 +22,10 @@
                 <dt class="text-sm font-medium text-zinc-500">Date of Birth</dt>
                 <dd class="mt-1 text-zinc-950">{{ $student->date_of_birth?->format('d M Y') ?? 'Not set' }}</dd>
             </div>
+            <div>
+                <dt class="text-sm font-medium text-zinc-500">Age</dt>
+                <dd class="mt-1 text-zinc-950">{{ $student->age ?? 'Not available' }}</dd>
+            </div>
             <div class="md:col-span-2">
                 <dt class="text-sm font-medium text-zinc-500">Address</dt>
                 <dd class="mt-1 text-zinc-950">{{ $student->address ?? 'Not set' }}</dd>

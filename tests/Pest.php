@@ -15,7 +15,10 @@ use Tests\TestCase;
 */
 
 pest()->extend(TestCase::class)
- // ->use(RefreshDatabase::class)
+    ->beforeEach(function () {
+        $this->withoutVite();
+    })
+    // ->use(RefreshDatabase::class)
     ->in('Feature');
 
 /*

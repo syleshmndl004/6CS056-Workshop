@@ -46,6 +46,23 @@ it('validates student input', function () {
     $this->assertDatabaseCount('students', 0);
 });
 
+it('rejects duplicate student emails', function () {
+    Student::factory()->create([
+        'email' => 'duplicate@example.com',
+    ]);
+
+    $response = $this->post(route('students.store'), [
+        'name' => 'Duplicate Student',
+        'email' => 'duplicate@example.com',
+        'phone' => '07123456789',
+        'address' => '12 Campus Road',
+        'date_of_birth' => '2001-04-10',
+    ]);
+
+    $response->assertSessionHasErrors('email');
+    $this->assertDatabaseCount('students', 1);
+});
+
 it('updates a student', function () {
     $student = Student::factory()->create();
 
@@ -72,4 +89,26 @@ it('deletes a student', function () {
 
     $response->assertRedirect(route('students.index'));
     $this->assertModelMissing($student);
+});
+
+it('returns not found for a missing student', function () {
+    $response = $this->get(route('students.show', 9999));
+
+    $response->assertNotFound();
+});
+
+it('shows the student age on the detail page', function () {
+    $this->travelTo('2026-10-05');
+
+    $student = Student::factory()->create([
+        'name' => 'Age Example',
+        'date_of_birth' => '2000-10-05',
+    ]);
+
+    $response = $this->get(route('students.show', $student));
+
+    $response
+        ->assertOk()
+        ->assertSee('Age')
+        ->assertSee('26');
 });

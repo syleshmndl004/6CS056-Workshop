@@ -80,3 +80,9 @@ it('deletes a course', function () {
     $response->assertRedirect(route('courses.index'));
     $this->assertModelMissing($course);
 });
+
+it('returns not found for a missing course', function () {
+    $response = $this->get(route('courses.show', 9999));
+
+    $response->assertNotFound();
+});

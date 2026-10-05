@@ -8,6 +8,6 @@
     @include('partials.errors')
 
     <form method="POST" action="{{ route('courses.store') }}" class="rounded-md border border-zinc-200 bg-white p-6">
-        @include('courses._form', ['buttonText' => 'Save Course'])
+        @include('course._form', ['buttonText' => 'Save Course'])
     </form>
 @endsection

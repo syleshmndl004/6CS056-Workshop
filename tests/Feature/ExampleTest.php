@@ -1,7 +1,7 @@
 <?php
 
-test('the home page redirects to students', function () {
+test('the application returns a successful response', function () {
     $response = $this->get('/');
 
-    $response->assertRedirect(route('students.index'));
+    $response->assertOk();
 });

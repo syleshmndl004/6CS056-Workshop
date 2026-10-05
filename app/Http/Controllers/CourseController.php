@@ -13,14 +13,14 @@ class CourseController extends Controller
 {
     public function index(): View
     {
-        return view('courses.index', [
+        return view('course.list', [
             'courses' => Course::latest()->paginate(10),
         ]);
     }
 
     public function create(): View
     {
-        return view('courses.create');
+        return view('course.create');
     }
 
     public function store(StoreCourseRequest $request): RedirectResponse
@@ -33,14 +33,14 @@ class CourseController extends Controller
 
     public function show(Course $course): View
     {
-        return view('courses.show', [
+        return view('course.detail', [
             'course' => $course,
         ]);
     }
 
     public function edit(Course $course): View
     {
-        return view('courses.edit', [
+        return view('course.edit', [
             'course' => $course,
         ]);
     }

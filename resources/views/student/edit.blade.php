@@ -9,6 +9,6 @@
 
     <form method="POST" action="{{ route('students.update', $student) }}" class="rounded-md border border-zinc-200 bg-white p-6">
         @method('PUT')
-        @include('students._form', ['buttonText' => 'Update Student'])
+        @include('student._form', ['buttonText' => 'Update Student'])
     </form>
 @endsection

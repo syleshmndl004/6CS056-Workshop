@@ -35,7 +35,9 @@
 
                 <div class="mt-5 flex flex-wrap gap-2">
                     <a href="{{ route('courses.show', $course) }}" class="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100">View</a>
-                    <a href="{{ route('courses.edit', $course) }}" class="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100">Edit</a>
+                    @can('manage-course', $course)
+                        <a href="{{ route('courses.edit', $course) }}" class="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100">Edit</a>
+                    @endcan
                 </div>
             </article>
         @empty

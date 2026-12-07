@@ -7,7 +7,9 @@
             <p class="mt-1 text-sm text-zinc-600">{{ $course->difficulty }} difficulty</p>
         </div>
         <div class="flex flex-wrap gap-2">
-            <a href="{{ route('courses.edit', $course) }}" class="rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800">Edit</a>
+            @can('manage-course', $course)
+                <a href="{{ route('courses.edit', $course) }}" class="rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800">Edit</a>
+            @endcan
             <a href="{{ route('courses.index') }}" class="rounded-md border border-zinc-300 px-4 py-2 text-sm font-semibold hover:bg-zinc-100">Back</a>
         </div>
     </div>
@@ -32,10 +34,12 @@
             </div>
         </dl>
 
-        <form method="POST" action="{{ route('courses.destroy', $course) }}" class="mt-8" onsubmit="return confirm('Delete this course?')">
-            @csrf
-            @method('DELETE')
-            <button type="submit" class="rounded-md border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Delete Course</button>
-        </form>
+        @can('manage-course', $course)
+            <form method="POST" action="{{ route('courses.destroy', $course) }}" class="mt-8" onsubmit="return confirm('Delete this course?')">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="rounded-md border border-red-300 px-4 py-2 text-sm font-semibold text-red-700 hover:bg-red-50">Delete Course</button>
+            </form>
+        @endcan
     </div>
 @endsection

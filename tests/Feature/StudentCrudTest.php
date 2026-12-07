@@ -1,9 +1,14 @@
 <?php
 
 use App\Models\Student;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    $this->actingAs(User::factory()->create());
+});
 
 it('lists students', function () {
     $student = Student::factory()->create([
@@ -111,4 +116,27 @@ it('shows the student age on the detail page', function () {
         ->assertOk()
         ->assertSee('Age')
         ->assertSee('26');
+});
+
+it('keeps students shared between authenticated users', function () {
+    $student = Student::factory()->create();
+    $anotherUser = User::factory()->create();
+
+    $this->actingAs($anotherUser)
+        ->get(route('students.show', $student))
+        ->assertOk()
+        ->assertSee($student->name);
+
+    $this->put(route('students.update', $student), [
+        'name' => 'Updated Shared Student',
+        'email' => 'shared@example.com',
+        'phone' => '07123456789',
+        'address' => 'Updated address',
+        'date_of_birth' => '2000-01-01',
+    ])->assertRedirect(route('students.show', $student));
+
+    $this->assertDatabaseHas('students', [
+        'id' => $student->id,
+        'name' => 'Updated Shared Student',
+    ]);
 });

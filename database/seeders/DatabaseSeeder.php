@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
         ]);
 
         $this->call([
+            AdminSeeder::class,
             StudentSeeder::class,
             CourseSeeder::class,
         ]);

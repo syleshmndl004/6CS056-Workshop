@@ -1,12 +1,18 @@
 <?php
 
 use App\Models\Course;
+use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
 uses(RefreshDatabase::class);
 
+beforeEach(function () {
+    $this->user = User::factory()->create();
+    $this->actingAs($this->user);
+});
+
 it('lists courses', function () {
-    $course = Course::factory()->create([
+    $course = Course::factory()->for($this->user)->create([
         'name' => 'Full Stack Laravel',
         'difficulty' => 'Medium',
     ]);
@@ -29,7 +35,9 @@ it('creates a course', function () {
         'is_active' => '1',
     ];
 
-    $response = $this->post(route('courses.store'), $payload);
+    $response = $this->post(route('courses.store'), $payload + [
+        'user_id' => User::factory()->create()->id,
+    ]);
 
     $course = Course::first();
 
@@ -39,6 +47,7 @@ it('creates a course', function () {
         'duration' => 8,
         'difficulty' => 'Easy',
         'is_active' => true,
+        'user_id' => $this->user->id,
     ]);
 });
 
@@ -52,7 +61,7 @@ it('validates course input', function () {
 });
 
 it('updates a course', function () {
-    $course = Course::factory()->create();
+    $course = Course::factory()->for($this->user)->create();
 
     $response = $this->put(route('courses.update', $course), [
         'name' => 'Advanced Laravel',
@@ -73,7 +82,7 @@ it('updates a course', function () {
 });
 
 it('deletes a course', function () {
-    $course = Course::factory()->create();
+    $course = Course::factory()->for($this->user)->create();
 
     $response = $this->delete(route('courses.destroy', $course));
 

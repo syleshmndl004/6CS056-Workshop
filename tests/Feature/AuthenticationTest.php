@@ -47,6 +47,13 @@ it('rejects invalid registration data', function () {
     ])->assertSessionHasErrors(['name', 'email', 'password']);
 
     $this->from(route('register'))->post(route('register'), [
+        'name' => 'Missing Domain Suffix',
+        'email' => 'saileshkumar2061@gmail',
+        'password' => 'SecurePassword123',
+        'password_confirmation' => 'SecurePassword123',
+    ])->assertSessionHasErrors('email');
+
+    $this->from(route('register'))->post(route('register'), [
         'name' => 'Duplicate User',
         'email' => 'taken@example.com',
         'password' => 'SecurePassword123',

@@ -20,8 +20,63 @@ it('lists students', function () {
 
     $response
         ->assertOk()
-        ->assertSee($student->name)
-        ->assertSee($student->email);
+        ->assertSee('id="student-table-body"', false)
+        ->assertSee('id="student-search"', false)
+        ->assertDontSee($student->name);
+});
+
+it('loads the first page of students as json data', function () {
+    Student::factory()->count(12)->create();
+
+    $this->getJson(route('students.data'))
+        ->assertOk()
+        ->assertJsonPath('current_page', 1)
+        ->assertJsonPath('last_page', 2)
+        ->assertJsonCount(10, 'students');
+});
+
+it('loads the next student page and returns an empty search result', function () {
+    Student::factory()->count(12)->create();
+
+    $this->getJson(route('students.data', ['page' => 2]))
+        ->assertOk()
+        ->assertJsonPath('current_page', 2)
+        ->assertJsonPath('last_page', 2)
+        ->assertJsonCount(2, 'students');
+
+    $this->getJson(route('students.data', ['search' => 'no matching student']))
+        ->assertOk()
+        ->assertJsonPath('current_page', 1)
+        ->assertJsonPath('last_page', 1)
+        ->assertJsonCount(0, 'students');
+});
+
+it('searches students and paginates the matching results', function () {
+    Student::factory()->count(12)->create();
+    Student::factory()->create([
+        'name' => 'Search Match One',
+        'email' => 'match-one@example.com',
+    ]);
+    Student::factory()->create([
+        'name' => 'Search Match Two',
+        'email' => 'match-two@example.com',
+    ]);
+
+    $this->getJson(route('students.data', ['search' => 'Search Match', 'page' => 1]))
+        ->assertOk()
+        ->assertJsonPath('current_page', 1)
+        ->assertJsonPath('last_page', 1)
+        ->assertJsonCount(2, 'students');
+});
+
+it('clamps a requested student page to the last available page', function () {
+    Student::factory()->count(3)->create();
+
+    $this->getJson(route('students.data', ['page' => 99]))
+        ->assertOk()
+        ->assertJsonPath('current_page', 1)
+        ->assertJsonPath('last_page', 1)
+        ->assertJsonCount(3, 'students');
 });
 
 it('creates a student', function () {

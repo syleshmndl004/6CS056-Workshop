@@ -4,50 +4,167 @@
     <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
             <h1 class="text-2xl font-semibold">Courses</h1>
-            <p class="mt-1 text-sm text-zinc-600">{{ $courses->total() }} course records</p>
+            <p class="mt-1 text-sm text-zinc-600"><span id="course-count">{{ $courses->total() }}</span> course records</p>
         </div>
         <a href="{{ route('courses.create') }}" class="inline-flex w-fit rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800">Add Course</a>
     </div>
 
-    <div class="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-        @forelse ($courses as $course)
-            <article class="rounded-md border border-zinc-200 bg-white p-5">
-                <div class="flex items-start justify-between gap-3">
-                    <div>
-                        <h2 class="font-semibold">{{ $course->name }}</h2>
-                        <p class="mt-1 text-sm text-zinc-600">{{ $course->duration }} weeks</p>
-                    </div>
-                    <span class="rounded-md px-2 py-1 text-xs font-semibold {{ $course->is_active ? 'bg-emerald-100 text-emerald-800' : 'bg-zinc-100 text-zinc-600' }}">
-                        {{ $course->is_active ? 'Active' : 'Inactive' }}
-                    </span>
-                </div>
-
-                <dl class="mt-5 grid grid-cols-2 gap-4 text-sm">
-                    <div>
-                        <dt class="text-zinc-500">Difficulty</dt>
-                        <dd class="mt-1 font-medium">{{ $course->difficulty }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-zinc-500">Fee</dt>
-                        <dd class="mt-1 font-medium">£{{ number_format((float) $course->fee, 2) }}</dd>
-                    </div>
-                </dl>
-
-                <div class="mt-5 flex flex-wrap gap-2">
-                    <a href="{{ route('courses.show', $course) }}" class="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100">View</a>
-                    @can('manage-course', $course)
-                        <a href="{{ route('courses.edit', $course) }}" class="rounded-md border border-zinc-300 px-3 py-1.5 text-sm font-medium hover:bg-zinc-100">Edit</a>
-                    @endcan
-                </div>
-            </article>
-        @empty
-            <div class="rounded-md border border-zinc-200 bg-white p-8 text-center text-zinc-600 md:col-span-2 xl:col-span-3">
-                No courses found.
-            </div>
-        @endforelse
+    <div class="mb-5">
+        <label for="course-search" class="block text-sm font-medium text-zinc-700">Search Courses</label>
+        <input id="course-search" type="search" placeholder="Search by course name..." class="mt-1 w-full max-w-md rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm">
+        <p id="course-search-error" class="mt-2 text-sm text-red-700" role="alert"></p>
     </div>
 
-    <div class="mt-6">
+    <div class="overflow-hidden rounded-md border border-zinc-200 bg-white">
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-zinc-200 text-sm">
+                <thead class="bg-zinc-100 text-left text-xs font-semibold uppercase text-zinc-600">
+                    <tr>
+                        <th class="px-4 py-3">ID</th>
+                        <th class="px-4 py-3">Name</th>
+                        <th class="px-4 py-3">Duration</th>
+                        <th class="px-4 py-3">Fee</th>
+                        <th class="px-4 py-3">Difficulty</th>
+                        <th class="px-4 py-3 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="course-results" class="divide-y divide-zinc-100">
+                    @forelse ($courses as $course)
+                        <tr>
+                            <td class="px-4 py-3">{{ $course->id }}</td>
+                            <td class="px-4 py-3 font-medium">{{ $course->name }}</td>
+                            <td class="px-4 py-3">{{ $course->duration }} weeks</td>
+                            <td class="px-4 py-3">Rs. {{ number_format((float) $course->fee, 2) }}</td>
+                            <td class="px-4 py-3">{{ $course->difficulty }}</td>
+                            <td class="px-4 py-3">
+                                <div class="flex justify-end gap-2">
+                                    <a href="{{ route('courses.show', $course) }}" class="rounded-md border border-zinc-300 px-3 py-1.5 font-medium hover:bg-zinc-100">View</a>
+                                    @can('manage-course', $course)
+                                        <a href="{{ route('courses.edit', $course) }}" class="rounded-md border border-zinc-300 px-3 py-1.5 font-medium hover:bg-zinc-100">Edit</a>
+                                        <form method="POST" action="{{ route('courses.destroy', $course) }}" onsubmit="return confirm('Delete this course?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="rounded-md border border-red-300 px-3 py-1.5 font-medium text-red-700 hover:bg-red-50">Delete</button>
+                                        </form>
+                                    @endcan
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="6" class="px-4 py-8 text-center text-zinc-600">No courses found.</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="course-pagination" class="mt-6">
         {{ $courses->links() }}
     </div>
 @endsection
+
+@push('scripts')
+    <script>
+        const courseSearchInput = document.querySelector('#course-search');
+        const courseResults = document.querySelector('#course-results');
+        const courseSearchError = document.querySelector('#course-search-error');
+        const courseCount = document.querySelector('#course-count');
+        const coursePagination = document.querySelector('#course-pagination');
+        const courseSearchUrl = @json(route('courses.search'));
+        const courseShowUrl = @json(route('courses.show', ['course' => '__COURSE_ID__']));
+        const courseEditUrl = @json(route('courses.edit', ['course' => '__COURSE_ID__']));
+        const courseDeleteUrl = @json(route('courses.destroy', ['course' => '__COURSE_ID__']));
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content ?? '';
+        let courseSearchTimeout;
+        let courseController = null;
+
+        function escapeHtml(value) {
+            return String(value ?? '').replace(/[&<>"']/g, character => ({
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            })[character]);
+        }
+
+        function courseUrl(template, id) {
+            return template.replace('__COURSE_ID__', encodeURIComponent(id));
+        }
+
+        function buildCourseRow(course) {
+            const id = escapeHtml(course.id);
+            const showUrl = courseUrl(courseShowUrl, course.id);
+            const editUrl = courseUrl(courseEditUrl, course.id);
+            const deleteUrl = courseUrl(courseDeleteUrl, course.id);
+
+            return `
+                <tr>
+                    <td class="px-4 py-3">${id}</td>
+                    <td class="px-4 py-3 font-medium">${escapeHtml(course.name)}</td>
+                    <td class="px-4 py-3">${escapeHtml(course.duration)} weeks</td>
+                    <td class="px-4 py-3">Rs. ${Number(course.fee).toFixed(2)}</td>
+                    <td class="px-4 py-3">${escapeHtml(course.difficulty)}</td>
+                    <td class="px-4 py-3">
+                        <div class="flex justify-end gap-2">
+                            <a href="${showUrl}" class="rounded-md border border-zinc-300 px-3 py-1.5 font-medium hover:bg-zinc-100">View</a>
+                            <a href="${editUrl}" class="rounded-md border border-zinc-300 px-3 py-1.5 font-medium hover:bg-zinc-100">Edit</a>
+                            <form method="POST" action="${deleteUrl}" onsubmit="return confirm('Delete this course?')">
+                                <input type="hidden" name="_token" value="${escapeHtml(csrfToken)}">
+                                <input type="hidden" name="_method" value="DELETE">
+                                <button type="submit" class="rounded-md border border-red-300 px-3 py-1.5 font-medium text-red-700 hover:bg-red-50">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }
+
+        async function searchCourses(search) {
+            courseController?.abort();
+            courseController = new AbortController();
+            courseSearchError.textContent = '';
+
+            const url = new URL(courseSearchUrl, window.location.origin);
+            if (search.trim() !== '') {
+                url.searchParams.set('search', search.trim());
+            }
+
+            try {
+                const response = await fetch(url, {
+                    headers: { 'Accept': 'application/json' },
+                    signal: courseController.signal
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Course search failed with status ${response.status}`);
+                }
+
+                const courses = await response.json();
+                if (!Array.isArray(courses)) {
+                    throw new Error('Course search returned an invalid response');
+                }
+
+                courseResults.innerHTML = courses.length > 0
+                    ? courses.map(buildCourseRow).join('')
+                    : '<tr><td colspan="6" class="px-4 py-8 text-center text-zinc-600">No courses found.</td></tr>';
+                courseCount.textContent = String(courses.length);
+                coursePagination.hidden = true;
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    return;
+                }
+
+                courseSearchError.textContent = 'Unable to search courses. Please try again.';
+            }
+        }
+
+        courseSearchInput.addEventListener('input', function () {
+            clearTimeout(courseSearchTimeout);
+            courseController?.abort();
+            courseSearchTimeout = setTimeout(() => searchCourses(this.value), 300);
+        });
+    </script>
+@endpush

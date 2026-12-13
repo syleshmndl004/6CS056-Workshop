@@ -108,8 +108,10 @@ it('rejects invalid login credentials with a generic error', function () {
 it('redirects guests away from protected pages and actions', function () {
     $this->get(route('courses.index'))->assertRedirect(route('login'));
     $this->get(route('courses.create'))->assertRedirect(route('login'));
+    $this->get(route('courses.search'))->assertRedirect(route('login'));
     $this->get(route('students.index'))->assertRedirect(route('login'));
     $this->get(route('students.create'))->assertRedirect(route('login'));
+    $this->get(route('students.data'))->assertRedirect(route('login'));
     $this->post(route('courses.store'), [])->assertRedirect(route('login'));
     $this->post(route('students.store'), [])->assertRedirect(route('login'));
 });

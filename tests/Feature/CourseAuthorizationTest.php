@@ -19,6 +19,35 @@ it('shows users only their own courses', function () {
         ->assertDontSee('Another Staff Course');
 });
 
+it('searches only the authenticated users courses', function () {
+    $user = User::factory()->create();
+    Course::factory()->for($user)->create(['name' => 'Laravel Search Course']);
+    Course::factory()->create(['name' => 'Laravel Private Course']);
+    Course::factory()->for($user)->create(['name' => 'Different Course']);
+
+    $this->actingAs($user)
+        ->getJson(route('courses.search', ['search' => 'Laravel']))
+        ->assertOk()
+        ->assertJsonCount(1)
+        ->assertJsonPath('0.name', 'Laravel Search Course');
+
+    $this->getJson(route('courses.search', ['search' => 'not found']))
+        ->assertOk()
+        ->assertExactJson([]);
+});
+
+it('allows administrators to search all courses', function () {
+    $admin = User::factory()->create();
+    $admin->forceFill(['role' => 'admin'])->save();
+    Course::factory()->create(['name' => 'Laravel User Course']);
+    Course::factory()->for($admin)->create(['name' => 'Laravel Admin Course']);
+
+    $this->actingAs($admin)
+        ->getJson(route('courses.search', ['search' => 'Laravel']))
+        ->assertOk()
+        ->assertJsonCount(2);
+});
+
 it('denies a user access to another users course operations', function () {
     $owner = User::factory()->create();
     $otherUser = User::factory()->create();

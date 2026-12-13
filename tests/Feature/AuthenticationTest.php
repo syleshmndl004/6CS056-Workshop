@@ -6,6 +6,21 @@ use Illuminate\Support\Facades\Hash;
 
 uses(RefreshDatabase::class);
 
+it('sends guests from the home page to login', function () {
+    $this->followingRedirects()
+        ->get(route('home'))
+        ->assertOk()
+        ->assertSee('Log in');
+});
+
+it('sends authenticated users from the home page to courses', function () {
+    $this->actingAs(User::factory()->create())
+        ->followingRedirects()
+        ->get(route('home'))
+        ->assertOk()
+        ->assertSee('Courses');
+});
+
 it('renders the login and registration forms for guests', function () {
     $this->get(route('login'))
         ->assertOk()

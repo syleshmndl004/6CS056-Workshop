@@ -3,22 +3,22 @@
 @section('content')
     <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h1 class="text-2xl font-semibold">Courses</h1>
-            <p class="mt-1 text-sm text-zinc-600"><span id="course-count">{{ $courses->total() }}</span> course records</p>
+            <h1 class="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">Courses</h1>
+            <p class="mt-1 text-sm text-gray-600"><span id="course-count">{{ $courses->total() }}</span> course records</p>
         </div>
-        <a href="{{ route('courses.create') }}" class="inline-flex w-fit rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800">Add Course</a>
+        <a href="{{ route('courses.create') }}" class="inline-flex min-h-11 w-fit items-center justify-center rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">Add Course</a>
     </div>
 
     <div class="mb-5">
-        <label for="course-search" class="block text-sm font-medium text-zinc-700">Search Courses</label>
-        <input id="course-search" type="search" placeholder="Search by course name..." class="mt-1 w-full max-w-md rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm">
+        <label for="course-search" class="block text-sm font-medium text-gray-700">Search Courses</label>
+        <input id="course-search" type="search" placeholder="Search by course name..." class="mt-1 w-full max-w-md rounded-md border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
         <p id="course-search-error" class="mt-2 text-sm text-red-700" role="alert"></p>
     </div>
 
-    <div class="overflow-hidden rounded-md border border-zinc-200 bg-white">
+    <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-zinc-200 text-sm">
-                <thead class="bg-zinc-100 text-left text-xs font-semibold uppercase text-zinc-600">
+            <table class="w-full min-w-[700px] divide-y divide-gray-200 text-left text-sm">
+                <thead class="bg-gray-100 text-xs font-semibold uppercase text-gray-600">
                     <tr>
                         <th class="px-4 py-3">ID</th>
                         <th class="px-4 py-3">Name</th>
@@ -28,23 +28,23 @@
                         <th class="px-4 py-3 text-right">Actions</th>
                     </tr>
                 </thead>
-                <tbody id="course-results" class="divide-y divide-zinc-100">
+                <tbody id="course-results" class="divide-y divide-gray-100">
                     @forelse ($courses as $course)
-                        <tr>
-                            <td class="px-4 py-3">{{ $course->id }}</td>
-                            <td class="px-4 py-3 font-medium">{{ $course->name }}</td>
-                            <td class="px-4 py-3">{{ $course->duration }} weeks</td>
-                            <td class="px-4 py-3">Rs. {{ number_format((float) $course->fee, 2) }}</td>
-                            <td class="px-4 py-3">{{ $course->difficulty }}</td>
-                            <td class="px-4 py-3">
+                        <tr class="transition hover:bg-gray-50">
+                            <td class="whitespace-nowrap px-4 py-3">{{ $course->id }}</td>
+                            <td class="whitespace-nowrap px-4 py-3 font-medium">{{ $course->name }}</td>
+                            <td class="whitespace-nowrap px-4 py-3">{{ $course->duration }} weeks</td>
+                            <td class="whitespace-nowrap px-4 py-3">Rs. {{ number_format((float) $course->fee, 2) }}</td>
+                            <td class="whitespace-nowrap px-4 py-3">{{ $course->difficulty }}</td>
+                            <td class="whitespace-nowrap px-4 py-3">
                                 <div class="flex justify-end gap-2">
-                                    <a href="{{ route('courses.show', $course) }}" class="rounded-md border border-zinc-300 px-3 py-1.5 font-medium hover:bg-zinc-100">View</a>
+                                    <a href="{{ route('courses.show', $course) }}" class="rounded-md border border-gray-300 px-3 py-1.5 font-medium transition hover:bg-gray-100">View</a>
                                     @can('manage-course', $course)
-                                        <a href="{{ route('courses.edit', $course) }}" class="rounded-md border border-zinc-300 px-3 py-1.5 font-medium hover:bg-zinc-100">Edit</a>
+                                        <a href="{{ route('courses.edit', $course) }}" class="rounded-md border border-gray-300 px-3 py-1.5 font-medium transition hover:bg-gray-100">Edit</a>
                                         <form method="POST" action="{{ route('courses.destroy', $course) }}" onsubmit="return confirm('Delete this course?')">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="rounded-md border border-red-300 px-3 py-1.5 font-medium text-red-700 hover:bg-red-50">Delete</button>
+                                            <button type="submit" class="cursor-pointer rounded-md border border-red-300 px-3 py-1.5 font-medium text-red-700 transition hover:bg-red-50">Delete</button>
                                         </form>
                                     @endcan
                                 </div>
@@ -52,7 +52,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="6" class="px-4 py-8 text-center text-zinc-600">No courses found.</td>
+                            <td colspan="6" class="px-4 py-8 text-center text-gray-600">No courses found.</td>
                         </tr>
                     @endforelse
                 </tbody>
@@ -109,12 +109,12 @@
                     <td class="px-4 py-3">${escapeHtml(course.difficulty)}</td>
                     <td class="px-4 py-3">
                         <div class="flex justify-end gap-2">
-                            <a href="${showUrl}" class="rounded-md border border-zinc-300 px-3 py-1.5 font-medium hover:bg-zinc-100">View</a>
-                            <a href="${editUrl}" class="rounded-md border border-zinc-300 px-3 py-1.5 font-medium hover:bg-zinc-100">Edit</a>
+                            <a href="${showUrl}" class="rounded-md border border-gray-300 px-3 py-1.5 font-medium transition hover:bg-gray-100">View</a>
+                            <a href="${editUrl}" class="rounded-md border border-gray-300 px-3 py-1.5 font-medium transition hover:bg-gray-100">Edit</a>
                             <form method="POST" action="${deleteUrl}" onsubmit="return confirm('Delete this course?')">
                                 <input type="hidden" name="_token" value="${escapeHtml(csrfToken)}">
                                 <input type="hidden" name="_method" value="DELETE">
-                                <button type="submit" class="rounded-md border border-red-300 px-3 py-1.5 font-medium text-red-700 hover:bg-red-50">Delete</button>
+                                <button type="submit" class="cursor-pointer rounded-md border border-red-300 px-3 py-1.5 font-medium text-red-700 transition hover:bg-red-50">Delete</button>
                             </form>
                         </div>
                     </td>
@@ -149,7 +149,7 @@
 
                 courseResults.innerHTML = courses.length > 0
                     ? courses.map(buildCourseRow).join('')
-                    : '<tr><td colspan="6" class="px-4 py-8 text-center text-zinc-600">No courses found.</td></tr>';
+                    : '<tr><td colspan="6" class="px-4 py-8 text-center text-gray-600">No courses found.</td></tr>';
                 courseCount.textContent = String(courses.length);
                 coursePagination.hidden = true;
             } catch (error) {

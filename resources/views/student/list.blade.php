@@ -3,22 +3,22 @@
 @section('content')
     <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-            <h1 class="text-2xl font-semibold">Students</h1>
-            <p class="mt-1 text-sm text-zinc-600">Search and browse student records</p>
+            <h1 class="text-2xl font-bold tracking-tight text-gray-900 sm:text-3xl">Students</h1>
+            <p class="mt-1 text-sm text-gray-600">Search and browse student records</p>
         </div>
-        <a href="{{ route('students.create') }}" class="inline-flex w-fit rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white hover:bg-teal-800">Add Student</a>
+        <a href="{{ route('students.create') }}" class="inline-flex min-h-11 w-fit items-center justify-center rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">Add Student</a>
     </div>
 
     <div class="mb-5">
-        <label for="student-search" class="block text-sm font-medium text-zinc-700">Search Students</label>
-        <input id="student-search" type="search" placeholder="Search students..." class="mt-1 w-full max-w-md rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm">
+        <label for="student-search" class="block text-sm font-medium text-gray-700">Search Students</label>
+        <input id="student-search" type="search" placeholder="Search students..." class="mt-1 w-full max-w-md rounded-md border border-gray-300 bg-white px-3 py-2.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20">
         <p id="student-load-error" class="mt-2 text-sm text-red-700" role="alert"></p>
     </div>
 
-    <div class="overflow-hidden rounded-md border border-zinc-200 bg-white">
+    <div class="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
         <div class="overflow-x-auto">
-            <table class="min-w-full divide-y divide-zinc-200 text-sm">
-                <thead class="bg-zinc-100 text-left text-xs font-semibold uppercase text-zinc-600">
+            <table class="w-full min-w-[600px] divide-y divide-gray-200 text-left text-sm">
+                <thead class="bg-gray-100 text-xs font-semibold uppercase text-gray-600">
                     <tr>
                         <th class="px-4 py-3">ID</th>
                         <th class="px-4 py-3">Name</th>
@@ -27,16 +27,16 @@
                         <th class="px-4 py-3 text-right">Actions</th>
                     </tr>
                 </thead>
-                <tbody id="student-table-body" class="divide-y divide-zinc-100">
+                <tbody id="student-table-body" class="divide-y divide-gray-100">
                 </tbody>
             </table>
         </div>
     </div>
 
     <div id="student-pagination" class="mt-6 flex items-center justify-center gap-4">
-        <button type="button" id="student-previous" disabled class="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50">Previous</button>
-        <span id="student-page" class="text-sm text-zinc-700">Page 1</span>
-        <button type="button" id="student-next" disabled class="rounded-md border border-zinc-300 px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-50">Next</button>
+        <button type="button" id="student-previous" disabled class="min-h-11 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50">Previous</button>
+        <span id="student-page" class="text-sm text-gray-700">Page 1</span>
+        <button type="button" id="student-next" disabled class="min-h-11 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50">Next</button>
     </div>
 @endsection
 
@@ -69,19 +69,19 @@
 
         function renderStudents(data) {
             if (data.students.length === 0) {
-                return '<tr><td colspan="5" class="px-4 py-8 text-center text-zinc-600">No students found.</td></tr>';
+                return '<tr><td colspan="5" class="px-4 py-8 text-center text-gray-600">No students found.</td></tr>';
             }
 
             return data.students.map(student => `
-                <tr>
-                    <td class="px-4 py-3">${escapeHtml(student.id)}</td>
-                    <td class="px-4 py-3 font-medium text-zinc-950">${escapeHtml(student.name)}</td>
-                    <td class="px-4 py-3 text-zinc-700">${escapeHtml(student.email)}</td>
-                    <td class="px-4 py-3 text-zinc-700">${escapeHtml(student.phone)}</td>
-                    <td class="px-4 py-3">
+                <tr class="transition hover:bg-gray-50">
+                    <td class="whitespace-nowrap px-4 py-3">${escapeHtml(student.id)}</td>
+                    <td class="whitespace-nowrap px-4 py-3 font-medium text-gray-950">${escapeHtml(student.name)}</td>
+                    <td class="whitespace-nowrap px-4 py-3 text-gray-700">${escapeHtml(student.email)}</td>
+                    <td class="whitespace-nowrap px-4 py-3 text-gray-700">${escapeHtml(student.phone)}</td>
+                    <td class="whitespace-nowrap px-4 py-3">
                         <div class="flex justify-end gap-2">
-                            <a href="${studentUrl(studentShowUrl, student.id)}" class="rounded-md border border-zinc-300 px-3 py-1.5 font-medium hover:bg-zinc-100">View</a>
-                            <a href="${studentUrl(studentEditUrl, student.id)}" class="rounded-md border border-zinc-300 px-3 py-1.5 font-medium hover:bg-zinc-100">Edit</a>
+                            <a href="${studentUrl(studentShowUrl, student.id)}" class="rounded-md border border-gray-300 px-3 py-1.5 font-medium transition hover:bg-gray-100">View</a>
+                            <a href="${studentUrl(studentEditUrl, student.id)}" class="rounded-md border border-gray-300 px-3 py-1.5 font-medium transition hover:bg-gray-100">Edit</a>
                         </div>
                     </td>
                 </tr>

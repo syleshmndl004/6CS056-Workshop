@@ -43,6 +43,6 @@
 </div>
 
 <div class="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center">
-    <button type="submit" class="inline-flex min-h-11 items-center justify-center rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">{{ $buttonText }}</button>
+    <button type="submit" class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-700">{{ $buttonText }}</button>
     <a href="{{ route('students.index') }}" class="inline-flex min-h-11 items-center justify-center rounded-md border border-gray-300 bg-white px-5 py-2.5 text-sm font-semibold text-gray-800 transition hover:bg-gray-100">Cancel</a>
 </div>

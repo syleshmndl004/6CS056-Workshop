@@ -34,9 +34,9 @@
     </div>
 
     <div id="student-pagination" class="mt-6 flex items-center justify-center gap-4">
-        <button type="button" id="student-previous" disabled class="min-h-11 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50">Previous</button>
+        <button type="button" id="student-previous" disabled class="min-h-11 cursor-pointer rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50">Previous</button>
         <span id="student-page" class="text-sm text-gray-700">Page 1</span>
-        <button type="button" id="student-next" disabled class="min-h-11 rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50">Next</button>
+        <button type="button" id="student-next" disabled class="min-h-11 cursor-pointer rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium transition hover:bg-gray-100 disabled:cursor-not-allowed disabled:opacity-50">Next</button>
     </div>
 @endsection
 

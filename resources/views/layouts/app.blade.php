@@ -20,7 +20,7 @@
                         <a href="{{ route('courses.index') }}" class="rounded-md px-3 py-2 transition hover:bg-gray-800 {{ request()->routeIs('courses.*') ? 'bg-gray-700 text-white' : 'text-gray-200' }}">Courses</a>
                         <form method="POST" action="{{ route('logout') }}">
                             @csrf
-                            <button type="submit" class="rounded-md px-3 py-2 text-gray-200 transition hover:bg-gray-800 hover:text-white">Log Out</button>
+                            <button type="submit" class="cursor-pointer rounded-md px-3 py-2 text-gray-200 transition hover:bg-gray-800 hover:text-white">Log Out</button>
                         </form>
                     @endauth
                     @guest

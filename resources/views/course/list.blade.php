@@ -101,13 +101,13 @@
             const deleteUrl = courseUrl(courseDeleteUrl, course.id);
 
             return `
-                <tr>
-                    <td class="px-4 py-3">${id}</td>
-                    <td class="px-4 py-3 font-medium">${escapeHtml(course.name)}</td>
-                    <td class="px-4 py-3">${escapeHtml(course.duration)} weeks</td>
-                    <td class="px-4 py-3">Rs. ${Number(course.fee).toFixed(2)}</td>
-                    <td class="px-4 py-3">${escapeHtml(course.difficulty)}</td>
-                    <td class="px-4 py-3">
+                <tr class="transition hover:bg-gray-50">
+                    <td class="whitespace-nowrap px-4 py-3">${id}</td>
+                    <td class="whitespace-nowrap px-4 py-3 font-medium">${escapeHtml(course.name)}</td>
+                    <td class="whitespace-nowrap px-4 py-3">${escapeHtml(course.duration)} weeks</td>
+                    <td class="whitespace-nowrap px-4 py-3">Rs. ${Number(course.fee).toFixed(2)}</td>
+                    <td class="whitespace-nowrap px-4 py-3">${escapeHtml(course.difficulty)}</td>
+                    <td class="whitespace-nowrap px-4 py-3">
                         <div class="flex justify-end gap-2">
                             <a href="${showUrl}" class="rounded-md border border-gray-300 px-3 py-1.5 font-medium transition hover:bg-gray-100">View</a>
                             <a href="${editUrl}" class="rounded-md border border-gray-300 px-3 py-1.5 font-medium transition hover:bg-gray-100">Edit</a>
